@@ -1,7 +1,6 @@
 // ============================================
 // Chip Chip - Signup API Route
 // ============================================
-// POST: Create a new user account
 
 import { NextRequest, NextResponse } from "next/server";
 import { v4 as uuidv4 } from "uuid";
@@ -10,13 +9,11 @@ import { User } from "@/lib/types";
 
 export async function POST(request: NextRequest) {
   try {
-    // Seed demo data if not already seeded
     await seedDemoData();
 
     const body = await request.json();
     const { name, phoneNumber, campus } = body;
 
-    // Validate required fields
     if (!name || !phoneNumber) {
       return NextResponse.json(
         { success: false, error: "Name and phone number are required" },
@@ -24,10 +21,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Clean phone number
     const cleanPhone = phoneNumber.replace(/\D/g, "");
 
-    // Check if user already exists
     const existingUser = await getUserByPhone(cleanPhone);
     if (existingUser) {
       return NextResponse.json(
@@ -36,13 +31,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Create new user
     const newUser: User = {
       id: uuidv4(),
       name: name.trim(),
       phoneNumber: cleanPhone,
       campus: campus || "Duke",
       createdAt: new Date().toISOString(),
+      creditBalance: 0,
+      totalGamesPlayed: 0,
+      totalBuyIns: 0,
+      totalWinnings: 0,
     };
 
     await createUser(newUser);
